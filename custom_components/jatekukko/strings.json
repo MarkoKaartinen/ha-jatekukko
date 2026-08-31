@@ -1,10 +1,27 @@
 {
   "config": {
     "step": {
-      "user": {"title": "Connect Jätekukko", "description": "Enter your Omakukko username and password.", "data": {"username": "Username", "password": "Password"}},
-      "calendar_names": {"title": "Calendar names", "description": "Name each emptying service. Names can later be changed in Home Assistant entity settings.", "data": {"update_interval_hours": "Update interval (hours)"}}
+      "user": {
+        "title": "Connect Jätekukko",
+        "description": "Enter your Omakukko username and password.",
+        "data": {"username": "Username", "password": "Password"}
+      }
     },
     "error": {"invalid_auth": "Invalid username or password.", "cannot_connect": "Unable to connect to Jätekukko."}
   },
-  "options": {"step": {"init": {"title": "Jätekukko", "data": {"update_interval_hours": "Update interval (hours)"}}}}
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Jätekukko",
+        "data": {"update_interval_hours": "Update interval"}
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "bio_waste_emptying": {"name": "Bio waste emptying"},
+      "mixed_waste_emptying": {"name": "Mixed waste emptying"},
+      "waste_emptying": {"name": "{service_name} emptying"}
+    }
+  }
 }

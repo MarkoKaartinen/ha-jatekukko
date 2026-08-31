@@ -11,7 +11,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import CONF_CALENDAR_NAMES
 from .coordinator import JatekukkoDataUpdateCoordinator
 
 
@@ -21,11 +20,20 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up one calendar per waste-emptying service."""
-    names = entry.options.get(CONF_CALENDAR_NAMES, {})
     async_add_entities(
-        JatekukkoCalendar(entry.entry_id, entry.runtime_data, service, names.get(service["key"], f"{service['name']} tyhjennys"))
+        JatekukkoCalendar(entry.entry_id, entry.runtime_data, service)
         for service in entry.runtime_data.data
     )
+
+
+def _calendar_translation_key(service_name: str) -> str:
+    """Return the translation key for a known waste service."""
+    normalized_name = service_name.lower()
+    if "bio" in normalized_name:
+        return "bio_waste_emptying"
+    if "sekajäte" in normalized_name:
+        return "mixed_waste_emptying"
+    return "waste_emptying"
 
 
 class JatekukkoCalendar(CoordinatorEntity[JatekukkoDataUpdateCoordinator], CalendarEntity):
@@ -39,12 +47,12 @@ class JatekukkoCalendar(CoordinatorEntity[JatekukkoDataUpdateCoordinator], Calen
         entry_id: str,
         coordinator: JatekukkoDataUpdateCoordinator,
         service: dict[str, Any],
-        calendar_name: str,
     ) -> None:
         super().__init__(coordinator)
         self._service_key = service["key"]
-        self._attr_name = calendar_name
         self._attr_unique_id = f"{entry_id}_{service['key']}"
+        self._attr_translation_key = _calendar_translation_key(service["name"])
+        self._attr_translation_placeholders = {"service_name": service["name"]}
         self._attr_initial_color = "#6aa84f" if "bio" in service["name"].lower() else "#4a86e8"
 
     @property

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from typing import Any
 
 from aiohttp import ClientError
@@ -27,6 +27,7 @@ class JatekukkoApi:
 
     def __init__(self, hass: HomeAssistant, username: str, password: str) -> None:
         self._session = async_get_clientsession(hass)
+        self._timezone: tzinfo = dt_util.get_time_zone(hass.config.time_zone) or UTC
         self._username = username
         self._password = password
         self._token: str | None = None
@@ -130,34 +131,35 @@ class JatekukkoApi:
     def _service_key(service: dict[str, Any]) -> str:
         return f"{service['customerId']}:{service['position']}"
 
-    @staticmethod
-    def _date_values(value: Any) -> Iterable[date]:
-        """Extract date values from Jätekukko's allEmptyings response."""
+    def _date_values(self, value: Any) -> Iterable[date]:
+        """Extract API date values in the configured Home Assistant timezone."""
         if isinstance(value, str):
             try:
-                yield datetime.fromisoformat(value.replace("Z", "+00:00")).date()
+                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if parsed.tzinfo is not None:
+                    parsed = parsed.astimezone(self._timezone)
+                yield parsed.date()
             except ValueError:
                 return
         elif isinstance(value, list):
             for item in value:
-                yield from JatekukkoApi._date_values(item)
+                yield from self._date_values(item)
         elif isinstance(value, dict):
             for item in value.values():
-                yield from JatekukkoApi._date_values(item)
+                yield from self._date_values(item)
 
-    @classmethod
-    def _all_emptying_dates(cls, payload: Any) -> list[date]:
+    def _all_emptying_dates(self, payload: Any) -> list[date]:
         """Extract only allEmptyings, excluding unrelated start/end dates."""
         values: list[date] = []
         if isinstance(payload, list):
             for item in payload:
-                values.extend(cls._all_emptying_dates(item))
+                values.extend(self._all_emptying_dates(item))
         elif isinstance(payload, dict):
             for key, item in payload.items():
                 if key.lower() == "allemptyings":
-                    values.extend(cls._date_values(item))
+                    values.extend(self._date_values(item))
                 else:
-                    values.extend(cls._all_emptying_dates(item))
+                    values.extend(self._all_emptying_dates(item))
         return sorted(set(values))
 
     async def async_get_services(self) -> list[dict[str, Any]]:

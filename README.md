@@ -7,7 +7,8 @@ A HACS custom integration that imports upcoming waste emptying dates from Jätek
 - Omakukko sign-in through the Home Assistant user interface
 - One calendar per emptying service
 - Separate bio waste and mixed waste calendars, plus any other detected waste services
-- User-defined calendar names; the defaults are **Bio waste emptying** and **Mixed waste emptying**
+- Localized default calendar names. Finnish Home Assistant uses **Biojäte tyhjennys** and **Sekajäte tyhjennys**, while English uses **Bio waste emptying** and **Mixed waste emptying**
+- Calendar names can be changed later in Home Assistant entity settings
 - Read-only access: the integration never places orders or changes Jätekukko data
 
 Invoices, service orders, and sensors are not included in the first version.
@@ -30,7 +31,11 @@ You need HACS installed in Home Assistant.
 4. Close the dialog, search HACS for **Jätekukko**, and select **Download**.
 5. Restart Home Assistant when prompted by HACS.
 6. Open **Settings** → **Devices & services** → **Add integration** → **Jätekukko**.
-7. Enter your Omakukko credentials, choose names for the detected calendars, and set the update interval.
+7. Enter your Omakukko credentials. Calendar names can be changed later in Home Assistant entity settings.
+
+## Configuration
+
+To change the update interval, open **Settings** → **Devices & services** → **Jätekukko** → **Configure**. Choose one of the available intervals from the dropdown menu. The default is every 6 hours.
 
 ## Data source
 
