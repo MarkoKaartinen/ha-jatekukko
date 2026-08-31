@@ -1,0 +1,10 @@
+{
+  "config": {
+    "step": {
+      "user": {"title": "Yhdistä Jätekukko", "description": "Anna Omakukko-käyttäjätunnuksesi ja salasanasi.", "data": {"username": "Käyttäjätunnus", "password": "Salasana"}},
+      "calendar_names": {"title": "Kalenterien nimet", "description": "Nimeä jokainen tyhjennyspalvelu. Nimet voi myöhemmin vaihtaa Home Assistantin entiteettiasetuksissa.", "data": {"update_interval_hours": "Päivitysväli (tuntia)"}}
+    },
+    "error": {"invalid_auth": "Virheellinen käyttäjätunnus tai salasana.", "cannot_connect": "Yhteyttä Jätekukkoon ei saatu."}
+  },
+  "options": {"step": {"init": {"title": "Jätekukko", "data": {"update_interval_hours": "Päivitysväli (tuntia)"}}}}
+}
