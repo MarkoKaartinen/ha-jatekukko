@@ -5,7 +5,32 @@
     },
     "error": {"invalid_auth": "Virheellinen käyttäjätunnus tai salasana.", "cannot_connect": "Yhteyttä Jätekukkoon ei saatu."}
   },
-  "options": {"step": {"init": {"title": "Määritä Jätekukko", "data": {"update_interval_hours": "Päivitysväli"}}}},
+  "options": {
+    "step": {
+      "init": {
+        "title": "Määritä Jätekukko",
+        "menu_options": {
+          "update_interval": "Päivitysväli",
+          "calendar_names": "Kalenterien nimet"
+        }
+      },
+      "update_interval": {
+        "title": "Päivitysväli",
+        "data": {"update_interval_hours": "Päivitysväli"}
+      },
+      "calendar_names": {
+        "title": "Kalenterien nimet",
+        "description": "Valitse kalenteri, jonka nimen haluat määrittää.",
+        "data": {"service": "Kalenteri"}
+      },
+      "calendar_name": {
+        "title": "Nimeä kalenteri",
+        "description": "Anna palvelulle {service_name} oma nimi. Jätä kenttä tyhjäksi käyttääksesi kieliasetuksen mukaista oletusnimeä.",
+        "data": {"calendar_name": "Kalenterin nimi"}
+      }
+    },
+    "abort": {"no_services": "Tyhjennyspalveluita ei ole tällä hetkellä saatavilla."}
+  },
   "entity": {
     "calendar": {
       "bio_waste_emptying": {"name": "Biojäte tyhjennys"},
@@ -23,6 +48,9 @@
         "12": "12 tunnin välein",
         "24": "24 tunnin välein"
       }
+    },
+    "calendar_service": {
+      "options": {"__done__": "Valmis"}
     }
   }
 }
