@@ -19,34 +19,11 @@
     "step": {
       "init": {
         "title": "Configure Jätekukko",
-        "menu_options": {
-          "update_interval": "Update interval",
-          "calendar_names": "Calendar names"
-        }
-      },
-      "update_interval": {
-        "title": "Update interval",
+        "description": "Set the update interval and calendar names. Calendar names use localized defaults unless changed.",
         "data": {
           "update_interval_hours": "Update interval"
         }
-      },
-      "calendar_names": {
-        "title": "Calendar names",
-        "description": "Select a calendar to customize its name.",
-        "data": {
-          "service": "Calendar"
-        }
-      },
-      "calendar_name": {
-        "title": "Rename calendar",
-        "description": "Set a custom name for {service_name}. Leave the field empty to use the localized default name.",
-        "data": {
-          "calendar_name": "Calendar name"
-        }
       }
-    },
-    "abort": {
-      "no_services": "No emptying services are currently available."
     }
   },
   "entity": {
@@ -65,11 +42,6 @@
         "6": "Every 6 hours (recommended)",
         "12": "Every 12 hours",
         "24": "Every 24 hours"
-      }
-    },
-    "calendar_service": {
-      "options": {
-        "__done__": "Finish"
       }
     }
   }

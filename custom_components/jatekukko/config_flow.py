@@ -13,17 +13,17 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
 )
+from homeassistant.helpers.translation import async_get_translations
 
 from .api import JatekukkoApi, JatekukkoAuthError, JatekukkoError
 from .const import (
-    CONF_CALENDAR_NAME,
     CONF_CALENDAR_NAMES,
     CONF_PASSWORD,
-    CONF_SERVICE,
     CONF_UPDATE_INTERVAL_HOURS,
     CONF_USERNAME,
     DEFAULT_UPDATE_INTERVAL_HOURS,
     DOMAIN,
+    calendar_translation_key,
 )
 
 UPDATE_INTERVAL_SELECTOR = SelectSelector(
@@ -82,29 +82,40 @@ class JatekukkoOptionsFlow(config_entries.OptionsFlowWithReload):
     """Manage Jätekukko options."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
-        """Show the available configuration categories."""
-        return self.async_show_menu(
-            step_id="init", menu_options=["update_interval", "calendar_names"]
-        )
-
-    async def async_step_update_interval(self, user_input: dict[str, Any] | None = None):
-        """Set the refresh interval."""
+        """Configure the update interval and calendar names in one form."""
+        services = self._services
+        default_names = await self._default_calendar_names(services)
+        field_services = self._field_services(services)
         if user_input is not None:
             options = dict(self.config_entry.options)
-            options.update(user_input)
+            options[CONF_UPDATE_INTERVAL_HOURS] = user_input[CONF_UPDATE_INTERVAL_HOURS]
+            custom_names: dict[str, str] = {}
+            for field_name, service in field_services.items():
+                selected_name = user_input[field_name].strip()
+                if selected_name and selected_name != default_names[service["key"]]:
+                    custom_names[service["key"]] = selected_name
+            options[CONF_CALENDAR_NAMES] = custom_names
             return self.async_create_entry(title="", data=options)
+
+        custom_names = self.config_entry.options.get(CONF_CALENDAR_NAMES, {})
+        schema: dict[Any, Any] = {
+            vol.Required(
+                CONF_UPDATE_INTERVAL_HOURS,
+                default=str(
+                    self.config_entry.options.get(
+                        CONF_UPDATE_INTERVAL_HOURS, DEFAULT_UPDATE_INTERVAL_HOURS
+                    )
+                ),
+            ): vol.All(UPDATE_INTERVAL_SELECTOR, vol.Coerce(int))
+        }
+        for field_name, service in field_services.items():
+            schema[vol.Required(
+                field_name,
+                default=custom_names.get(service["key"], default_names[service["key"]]),
+            )] = str
         return self.async_show_form(
-            step_id="update_interval",
-            data_schema=vol.Schema({
-                vol.Required(
-                    CONF_UPDATE_INTERVAL_HOURS,
-                    default=str(
-                        self.config_entry.options.get(
-                            CONF_UPDATE_INTERVAL_HOURS, DEFAULT_UPDATE_INTERVAL_HOURS
-                        )
-                    ),
-                ): vol.All(UPDATE_INTERVAL_SELECTOR, vol.Coerce(int)),
-            }),
+            step_id="init",
+            data_schema=vol.Schema(schema),
         )
 
     @property
@@ -113,70 +124,30 @@ class JatekukkoOptionsFlow(config_entries.OptionsFlowWithReload):
         runtime_data = self.config_entry.runtime_data
         return runtime_data.data if runtime_data is not None else []
 
-    @property
-    def _custom_names(self) -> dict[str, str]:
-        """Return pending calendar name overrides."""
-        if not hasattr(self, "_pending_calendar_names"):
-            self._pending_calendar_names = dict(
-                self.config_entry.options.get(CONF_CALENDAR_NAMES, {})
+    @staticmethod
+    def _field_services(services: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        """Map readable, unique form labels to services."""
+        field_services: dict[str, dict[str, Any]] = {}
+        for index, service in enumerate(services, start=1):
+            field_name = service["name"]
+            if field_name in field_services:
+                field_name = f"{field_name} ({index})"
+            field_services[field_name] = service
+        return field_services
+
+    async def _default_calendar_names(
+        self, services: list[dict[str, Any]]
+    ) -> dict[str, str]:
+        """Return localized default names for all detected services."""
+        translations = await async_get_translations(
+            self.hass, self.hass.config.language, "entity", {DOMAIN}
+        )
+        names: dict[str, str] = {}
+        for service in services:
+            translation_key = calendar_translation_key(service["name"])
+            name = translations.get(
+                f"component.{DOMAIN}.entity.calendar.{translation_key}.name",
+                service["name"],
             )
-        return self._pending_calendar_names
-
-    async def async_step_calendar_names(self, user_input: dict[str, Any] | None = None):
-        """Select a calendar whose name should be customized."""
-        if not self._services:
-            return self.async_abort(reason="no_services")
-
-        if user_input is not None:
-            selected_service = user_input[CONF_SERVICE]
-            if selected_service == "__done__":
-                options = dict(self.config_entry.options)
-                options[CONF_CALENDAR_NAMES] = self._custom_names
-                return self.async_create_entry(title="", data=options)
-            self._selected_service = selected_service
-            return await self.async_step_calendar_name()
-
-        services = [
-            SelectOptionDict(
-                value=service["key"],
-                label=self._custom_names.get(service["key"], service["name"]),
-            )
-            for service in self._services
-        ]
-        services.append(SelectOptionDict(value="__done__", label="Finish"))
-        return self.async_show_form(
-            step_id="calendar_names",
-            data_schema=vol.Schema({
-                vol.Required(CONF_SERVICE): SelectSelector(
-                    SelectSelectorConfig(
-                        options=services,
-                        translation_key="calendar_service",
-                        mode=SelectSelectorMode.DROPDOWN,
-                    )
-                )
-            }),
-        )
-
-    async def async_step_calendar_name(self, user_input: dict[str, Any] | None = None):
-        """Set or clear the custom name for one calendar."""
-        service = next(
-            item for item in self._services if item["key"] == self._selected_service
-        )
-        if user_input is not None:
-            custom_name = user_input[CONF_CALENDAR_NAME].strip()
-            if custom_name:
-                self._custom_names[service["key"]] = custom_name
-            else:
-                self._custom_names.pop(service["key"], None)
-            return await self.async_step_calendar_names()
-
-        return self.async_show_form(
-            step_id="calendar_name",
-            data_schema=vol.Schema({
-                vol.Required(
-                    CONF_CALENDAR_NAME,
-                    default=self._custom_names.get(service["key"], ""),
-                ): str
-            }),
-            description_placeholders={"service_name": service["name"]},
-        )
+            names[service["key"]] = name.format(service_name=service["name"])
+        return names
