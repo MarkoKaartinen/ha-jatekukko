@@ -26,13 +26,14 @@ from .const import (
 UPDATE_INTERVAL_SELECTOR = SelectSelector(
     SelectSelectorConfig(
         options=[
-            SelectOptionDict(value=1, label="Every hour"),
-            SelectOptionDict(value=2, label="Every 2 hours"),
-            SelectOptionDict(value=4, label="Every 4 hours"),
-            SelectOptionDict(value=6, label="Every 6 hours (recommended)"),
-            SelectOptionDict(value=12, label="Every 12 hours"),
-            SelectOptionDict(value=24, label="Every 24 hours"),
+            SelectOptionDict(value="1", label="Every hour"),
+            SelectOptionDict(value="2", label="Every 2 hours"),
+            SelectOptionDict(value="4", label="Every 4 hours"),
+            SelectOptionDict(value="6", label="Every 6 hours (recommended)"),
+            SelectOptionDict(value="12", label="Every 12 hours"),
+            SelectOptionDict(value="24", label="Every 24 hours"),
         ],
+        translation_key="update_interval",
         mode=SelectSelectorMode.DROPDOWN,
     )
 )
@@ -86,9 +87,11 @@ class JatekukkoOptionsFlow(config_entries.OptionsFlowWithReload):
             data_schema=vol.Schema({
                 vol.Required(
                     CONF_UPDATE_INTERVAL_HOURS,
-                    default=self.config_entry.options.get(
-                        CONF_UPDATE_INTERVAL_HOURS, DEFAULT_UPDATE_INTERVAL_HOURS
+                    default=str(
+                        self.config_entry.options.get(
+                            CONF_UPDATE_INTERVAL_HOURS, DEFAULT_UPDATE_INTERVAL_HOURS
+                        )
                     ),
-                ): UPDATE_INTERVAL_SELECTOR,
+                ): vol.All(UPDATE_INTERVAL_SELECTOR, vol.Coerce(int)),
             }),
         )

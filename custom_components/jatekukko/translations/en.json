@@ -31,5 +31,17 @@
       "mixed_waste_emptying": {"name": "Mixed waste emptying"},
       "waste_emptying": {"name": "{service_name} emptying"}
     }
+  },
+  "selector": {
+    "update_interval": {
+      "options": {
+        "1": "Every hour",
+        "2": "Every 2 hours",
+        "4": "Every 4 hours",
+        "6": "Every 6 hours (recommended)",
+        "12": "Every 12 hours",
+        "24": "Every 24 hours"
+      }
+    }
   }
 }

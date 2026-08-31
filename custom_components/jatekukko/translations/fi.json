@@ -12,5 +12,17 @@
       "mixed_waste_emptying": {"name": "Sekajäte tyhjennys"},
       "waste_emptying": {"name": "{service_name} tyhjennys"}
     }
+  },
+  "selector": {
+    "update_interval": {
+      "options": {
+        "1": "Joka tunti",
+        "2": "2 tunnin välein",
+        "4": "4 tunnin välein",
+        "6": "6 tunnin välein (suositeltu)",
+        "12": "12 tunnin välein",
+        "24": "24 tunnin välein"
+      }
+    }
   }
 }
